@@ -428,13 +428,6 @@ export default function AppNavbar({ onSettingsClick }: AppNavbarProps) {
 
         <Box sx={{ flexGrow: 1 }} />
 
-        {/* 版本号（slim 顶栏收掉：属于状态信息，细顶栏优先保功能位） */}
-        {!slim && (
-          <Typography variant="caption" color="text.disabled" sx={{ mr: 0.5 }}>
-            v0.1.0
-          </Typography>
-        )}
-
         {/* 通知铃铛 */}
         <Tooltip title={t('ui.notifications')}>
           <IconButton size="small" sx={{ color: 'text.secondary' }} aria-label={t('ui.notifications')}>
