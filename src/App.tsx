@@ -12,6 +12,8 @@ import { WritingDeskSettingsHost } from './components/layout/DeskSettingsPanel';
 import GlobalToast from './components/ui/GlobalToast';
 import GlobalConfirmDialog from './components/ui/GlobalConfirmDialog';
 import ToolApprovalDialog from './components/ui/ToolApprovalDialog';
+// Advance 授权宿主：初始化授权状态 + 监听商店同步解锁 + 挂载唯一升级弹窗
+import { LicenseHost } from './features/licensing';
 import {
   BookshelfPage,
   SceneEditorPage,
@@ -378,6 +380,7 @@ function AppLayout() {
       {/* 高危工具审批：主窗口与写作台独立窗口都走这里（AppLayout 覆盖两者）。
           绝不能只挂在某个 AI 面板里，否则那条路径的写入会静默超时被拒。 */}
       <ToolApprovalDialog />
+      <LicenseHost />
     </Box>
   );
 }
@@ -558,6 +561,7 @@ export default function App() {
           {/* 独立工作台窗口不走 AppLayout，审批弹窗与全局提示须在此另挂一份：
               缺后者的话，这边改任何设置遇到写库失败都是静默的（第二十一轮补） */}
           <ToolApprovalDialog />
+          <LicenseHost />
           <GlobalToast />
           <GlobalConfirmDialog />
         </AppTheme>

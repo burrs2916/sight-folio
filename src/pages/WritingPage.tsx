@@ -157,6 +157,9 @@ import { WritingImportTxtDialog } from './WritingImportTxtDialog';
 import { WritingDrawer } from './writingPage/WritingDrawer';
 import { extractCorpusQuery } from './writingPage/corpusQuery';
 import { useDragBodyGuard } from '../hooks/useDragBodyGuard';
+// Sight Folio Pro 高级功能门控：出版级导出 / 备份恢复 需解锁后使用
+import { useAdvanceGuard } from '../features/licensing';
+import { useLicenseStore } from '../store/licenseStore';
 
 import { textToChapterHtml, countChapterWords, type ParsedChapter } from '../utils/writingImport';
 import { AssetLibraryDialog } from '../editor/panels/AssetLibraryDialog';
@@ -1985,6 +1988,16 @@ export default function WritingPage() {
     handleBackupBook,
     handleRestoreBook,
   } = exportActions;
+  // Sight Folio Pro 守卫：仅包装高级导出/备份/洞察/全书审阅，基础能力保持免费。
+  const guardAdvance = useAdvanceGuard();
+  // 订阅 status 只为在授权变化后重渲染锁标；判定仍走 canUse（含加载期乐观放行）。
+  const licenseStatus = useLicenseStore((s) => s.status);
+  const canUseLicense = useLicenseStore((s) => s.canUse);
+  void licenseStatus;
+  const premiumExportLocked = !canUseLicense('premium_export');
+  const autoBackupLocked = !canUseLicense('auto_backup');
+  const deepReviewLocked = !canUseLicense('deep_review');
+  const insightReportLocked = !canUseLicense('insight_report');
 
   // ─── 写作统计（P4）：先 flush 未保存内容，让今天的快照是最新的 ───
   const handleOpenStats = useCallback(async () => {
@@ -3096,11 +3109,17 @@ export default function WritingPage() {
           <MenuItem
             onClick={() => {
               setExportAnchor(null);
-              void handleExportEpub();
+              guardAdvance('premium_export', () => void handleExportEpub());
             }}
           >
             {t('writing.exportEpub')}
             <ExportCountBadge bookId={activeBook?.id ?? ''} format="epub" />
+            {premiumExportLocked && (
+              <LockRoundedIcon
+                titleAccess={t('license.proOnly')}
+                sx={{ ml: 1, fontSize: uiFontSize(14), color: 'text.disabled' }}
+              />
+            )}
           </MenuItem>
           <MenuItem
             onClick={() => {
@@ -3124,37 +3143,61 @@ export default function WritingPage() {
           <MenuItem
             onClick={() => {
               setExportAnchor(null);
-              void handleExportDocx();
+              guardAdvance('premium_export', () => void handleExportDocx());
             }}
           >
             {t('writing.exportDocx')}
             <ExportCountBadge bookId={activeBook?.id ?? ''} format="docx" />
+            {premiumExportLocked && (
+              <LockRoundedIcon
+                titleAccess={t('license.proOnly')}
+                sx={{ ml: 1, fontSize: uiFontSize(14), color: 'text.disabled' }}
+              />
+            )}
           </MenuItem>
           <MenuItem
             onClick={() => {
               setExportAnchor(null);
-              void handleExportPdf();
+              guardAdvance('premium_export', () => void handleExportPdf());
             }}
           >
             {t('writing.exportPdf')}
             <ExportCountBadge bookId={activeBook?.id ?? ''} format="pdf" />
+            {premiumExportLocked && (
+              <LockRoundedIcon
+                titleAccess={t('license.proOnly')}
+                sx={{ ml: 1, fontSize: uiFontSize(14), color: 'text.disabled' }}
+              />
+            )}
           </MenuItem>
           <Divider />
           <MenuItem
             onClick={() => {
               setExportAnchor(null);
-              void handleBackupBook();
+              guardAdvance('auto_backup', () => void handleBackupBook());
             }}
           >
             {t('writing.backupBook')}
+            {autoBackupLocked && (
+              <LockRoundedIcon
+                titleAccess={t('license.proOnly')}
+                sx={{ ml: 1, fontSize: uiFontSize(14), color: 'text.disabled' }}
+              />
+            )}
           </MenuItem>
           <MenuItem
             onClick={() => {
               setExportAnchor(null);
-              void handleRestoreBook();
+              guardAdvance('auto_backup', () => void handleRestoreBook());
             }}
           >
             {t('writing.restoreBook')}
+            {autoBackupLocked && (
+              <LockRoundedIcon
+                titleAccess={t('license.proOnly')}
+                sx={{ ml: 1, fontSize: uiFontSize(14), color: 'text.disabled' }}
+              />
+            )}
           </MenuItem>
         </Menu>
         <LockVersionDialog
@@ -5433,12 +5476,16 @@ export default function WritingPage() {
           setAiDialogOpen(false);
           goAiSettings();
         }}
-        onLaunch={() => void handleLaunchAi()}
+        onLaunch={() => guardAdvance('deep_review', () => void handleLaunchAi())}
         launching={aiLaunching}
         bookAvailable={!!activeBook}
+        reviewLocked={deepReviewLocked}
+        insightsLocked={insightReportLocked}
         onViewInsights={() => {
-          setAiDialogOpen(false);
-          setInsightsDialogOpen(true);
+          guardAdvance('insight_report', () => {
+            setAiDialogOpen(false);
+            setInsightsDialogOpen(true);
+          });
         }}
       />
       {/* ─── C3 写法对照工作台：选中平淡句 ⇄ 语料库召回优质句对照改写 ─── */}

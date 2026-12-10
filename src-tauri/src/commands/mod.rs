@@ -24,6 +24,8 @@ pub mod file_metrics;
 pub mod file_watcher;
 pub mod git_history;
 pub mod icons;
+/// 授权命令（试用状态 / 购买 / 恢复购买）
+pub mod licensing;
 pub mod logger;
 /// 操作系统级辅助命令（Reveal in File Manager 等，仅依赖 std）
 pub mod os;
@@ -63,6 +65,7 @@ pub use file_metrics::*;
 pub use file_watcher::*;
 pub use git_history::*;
 pub use icons::*;
+pub use licensing::*;
 pub use logger::*;
 pub use parser_capabilities::*;
 pub use project_scan::*;

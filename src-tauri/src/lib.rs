@@ -6,6 +6,7 @@ mod infrastructure;
 mod parser;
 mod plugins;
 
+use application::licensing::LicensingService;
 use application::{
     DeleteGroupUseCase, DeleteIconUseCase, GetAllGroupsUseCase, GetAllIconsUseCase,
     GetGroupUseCase, GetIconUseCase, GetIconsByGroupUseCase, SaveGroupUseCase, SaveIconUseCase,
@@ -342,6 +343,26 @@ pub fn run() {
             // 代码工作台集成终端会话表
             app.manage(TerminalManager::new());
 
+            // 授权服务（试用 / 解锁）：状态落在应用数据目录 license.json。
+            // 用 app_data_dir 而非 db 路径——授权状态与业务数据库解耦。
+            let licensing_service = Arc::new(LicensingService::new(
+                app.path()
+                    .app_data_dir()
+                    .unwrap_or_else(|_| PathBuf::from(".")),
+            ));
+            // 启动后异步与微软商店同步 entitlement（仅 Windows 有意义）。
+            // 主窗口已在 setup 阶段存在，Store API 需要其 HWND 关联。
+            {
+                let licensing_for_sync = licensing_service.clone();
+                let app_handle_for_sync = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    licensing_for_sync
+                        .sync_with_store(&app_handle_for_sync)
+                        .await;
+                });
+            }
+            app.manage(licensing_service);
+
             // 主窗口必须在 setup 阶段存在；标题用 tauri.conf.json 的默认值（"Sight Folio"），
             // 不在用户可见的标题栏注入构建/版本信息。
             let _main_window = app
@@ -676,6 +697,13 @@ pub fn run() {
             commands::list_external_captures,
             commands::save_external_capture,
             commands::delete_external_capture,
+            // ─── 授权（试用 / 购买 / 恢复）───
+            commands::check_license_status,
+            commands::purchase_advance,
+            commands::restore_license,
+            commands::reset_license,
+            commands::extend_trial,
+            commands::get_advance_product_id,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

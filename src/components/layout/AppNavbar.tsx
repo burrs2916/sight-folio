@@ -36,6 +36,7 @@ import { useEditorStore } from '../../store/editorStore';
 import { useWritingStore } from '../../store/writingStore';
 import { t } from '../../i18n';
 import { aiButtonSx } from '../../ai/aiBrand';
+import { TrialBadge } from '../../features/licensing';
 import LanguageToggle from '../i18n/LanguageToggle';
 import { neutralTint, primaryTint, themeTint } from '../../theme/themeTokens';
 import { SEARCH_KIND_COLORS } from '../../theme/semanticColors';
@@ -427,6 +428,9 @@ export default function AppNavbar({ onSettingsClick }: AppNavbarProps) {
         </Box>
 
         <Box sx={{ flexGrow: 1 }} />
+
+        {/* Advance 试用徽标：仅试用中可见，点击弹升级 */}
+        <TrialBadge />
 
         {/* 通知铃铛 */}
         <Tooltip title={t('ui.notifications')}>

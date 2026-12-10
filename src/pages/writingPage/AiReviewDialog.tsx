@@ -13,6 +13,7 @@ import {
   RadioGroup,
   Typography,
 } from '@mui/material';
+import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import type { AiAnalysisPreset } from '../../ai/contextTypes';
 import { pickLang, t } from '../../i18n';
 import type { AiAgent } from '../../services/agent';
@@ -36,6 +37,9 @@ export interface AiReviewDialogProps {
   bookAvailable: boolean;
   /** 打开历史审阅结论面板 */
   onViewInsights: () => void;
+  /** Sight Folio Pro 锁定态：只加视觉提示，点击仍走原 gate 弹窗。 */
+  reviewLocked?: boolean;
+  insightsLocked?: boolean;
 }
 
 /**
@@ -56,6 +60,8 @@ export function AiReviewDialog({
   launching,
   bookAvailable,
   onViewInsights,
+  reviewLocked = false,
+  insightsLocked = false,
 }: AiReviewDialogProps) {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
@@ -113,7 +119,13 @@ export function AiReviewDialog({
           {t('nav.cancel')}
         </Button>
         {/* A-2 闭环：不发射也能随时翻看历史审阅结论 */}
-        <Button size="small" disabled={!bookAvailable} onClick={onViewInsights}>
+        <Button
+          size="small"
+          disabled={!bookAvailable}
+          onClick={onViewInsights}
+          title={insightsLocked ? t('license.proOnly') : undefined}
+          startIcon={insightsLocked ? <LockRoundedIcon sx={{ fontSize: uiFontSize(14) }} /> : undefined}
+        >
           {t('writing.insightView')}
         </Button>
         <Button
@@ -121,7 +133,10 @@ export function AiReviewDialog({
           variant="contained"
           disabled={!presetKey || !agentId || launching || agents.length === 0}
           onClick={() => void onLaunch()}
-          startIcon={launching ? <CircularProgress size={14} /> : undefined}
+          title={reviewLocked ? t('license.proOnly') : undefined}
+          startIcon={
+            launching ? <CircularProgress size={14} /> : reviewLocked ? <LockRoundedIcon sx={{ fontSize: uiFontSize(14) }} /> : undefined
+          }
         >
           {t('writing.aiLaunch')}
         </Button>

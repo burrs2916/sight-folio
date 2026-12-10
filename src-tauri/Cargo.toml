@@ -91,6 +91,23 @@ jieba-rs = "0.11"
 # Info.plist 提供，dev 下缺失 → 显示通用二进制图标。这里在启动时调用
 # `NSApplication setApplicationIconImage:` 运行时设置图标（见 lib.rs）。
 # 版本与 wry 0.57 锁定链对齐：objc2 0.6.x / objc2-app-kit 0.3.2 / objc2-foundation 0.3.2。
+# ─── 微软商店内购（Windows）───
+# 锁定 windows 0.61：0.62 会与 tauri 传递依赖的 0.61 形成 trait 冲突。
+# IIterable 在 0.61 未 re-export 到 Foundation::Collections，须用 windows-collections 0.2。
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.61", features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Services_Store",
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_WinRT",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.61"
+windows-collections = "0.2"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = { version = "0.6", features = ["std"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["NSApplication", "NSImage"] }

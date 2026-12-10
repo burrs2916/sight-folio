@@ -1,5 +1,7 @@
 pub mod auth;
 pub mod icons;
+/// 授权状态服务（试用 / 解锁 / 商店 IAP 同步）
+pub mod licensing;
 pub mod work_version;
 pub mod writing;
 
